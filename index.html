@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Group Grievance Authorization — LAAPOA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="signature_pad.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0a2240;
+    --navy-deep: #061528;
+    --gold: #c9a648;
+    --gold-soft: #d9bc6a;
+    --paper: #f5f1e8;
+    --ink: #1a1a1a;
+    --line: #d6cfbd;
+    --error: #a03333;
+    --success: #2d6a3e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background:
+      radial-gradient(ellipse at top, rgba(10,34,64,0.04), transparent 60%),
+      var(--paper);
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 18px 80px;
+  }
+  header.brand {
+    text-align: center;
+    padding: 18px 0 22px;
+    border-bottom: 2px solid var(--navy);
+    margin-bottom: 28px;
+  }
+  .logo {
+    display: block;
+    margin: 0 auto 14px;
+    max-width: 140px;
+    width: 36vw;
+    height: auto;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    font-size: 11px;
+    color: var(--gold);
+    background: var(--navy);
+    padding: 6px 14px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: clamp(24px, 6vw, 32px);
+    letter-spacing: 0.04em;
+    color: var(--navy);
+    margin: 4px 0 6px;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .sub {
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+    color: #4a4a4a;
+    font-size: 14px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 22px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 0 rgba(10,34,64,0.04), 0 8px 24px rgba(10,34,64,0.06);
+  }
+  .card h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--navy);
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .auth-text {
+    font-family: 'Source Serif 4', serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #2a2a2a;
+  }
+  .auth-text p { margin: 0 0 12px; }
+  .auth-text ol { padding-left: 20px; margin: 8px 0; }
+  .auth-text li { margin-bottom: 8px; }
+  .auth-text strong { color: var(--navy); }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .req::after { content: " *"; color: var(--error); }
+
+  input[type=text], input[type=email], input[type=tel], select {
+    width: 100%;
+    padding: 12px 12px;
+    font-size: 16px; /* prevents iOS zoom */
+    font-family: 'Inter', sans-serif;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: #fdfcf7;
+    color: var(--ink);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(201,166,72,0.15);
+  }
+  .field { margin-bottom: 14px; }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .row.name-row {
+    grid-template-columns: 2fr 1fr;
+  }
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 1fr; gap: 0; }
+    .row.name-row { grid-template-columns: 2fr 1fr; gap: 10px; } /* keep name + serial on one line */
+  }
+
+  /* Signature pad */
+  .sig-wrap {
+    border: 2px dashed var(--gold);
+    border-radius: 3px;
+    background: #fffdf6;
+    position: relative;
+    touch-action: none;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .sig-canvas {
+    display: block;
+    width: 100%;
+    height: 180px;
+    cursor: crosshair;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .sig-line {
+    position: absolute;
+    bottom: 38px;
+    left: 16px;
+    right: 16px;
+    border-top: 1px solid #aaa;
+    pointer-events: none;
+  }
+  .sig-x {
+    position: absolute;
+    bottom: 22px;
+    left: 16px;
+    font-family: 'Source Serif 4', serif;
+    color: #999;
+    font-size: 14px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .sig-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #666;
+  }
+  .clear-btn {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--navy);
+    padding: 8px 14px;
+    font-family: 'Oswald', sans-serif;
+    letter-spacing: 0.1em;
+    font-size: 12px;
+    text-transform: uppercase;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .clear-btn:hover { background: var(--paper); }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--navy);
+    color: var(--gold);
+    border: none;
+    padding: 18px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .submit-btn:hover:not(:disabled) { background: var(--navy-deep); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .helper {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .status {
+    padding: 14px;
+    border-radius: 3px;
+    margin-top: 16px;
+    font-size: 14px;
+    display: none;
+  }
+  .status.error { background: #fbe8e8; color: var(--error); border-left: 3px solid var(--error); display: block; }
+  .status.success { background: #e8f3ec; color: var(--success); border-left: 3px solid var(--success); display: block; }
+
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .success-screen.active { display: block; }
+  .form-screen.hidden { display: none; }
+  .success-screen h2 {
+    font-family: 'Oswald', sans-serif;
+    color: var(--navy);
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  .success-screen p {
+    font-family: 'Source Serif 4', serif;
+    color: #444;
+    line-height: 1.6;
+  }
+  .checkmark {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 16px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: 'Oswald', sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <img class="logo" src="https://laapoa.github.io/grievancecenter/laapoa_logo_transparent.png" alt="LAAPOA" />
+    <div class="badge">Los Angeles Airport Peace Officers Association</div>
+    <h1>Group Grievance Authorization</h1>
+    <div class="sub">FTO PIII Matter &middot; MOU 30, Art. 3.1 (Group Grievance)</div>
+  </header>
+
+  <div class="form-screen" id="formScreen">
+
+    <div class="card">
+      <h2>Authorization &amp; Individual Grievance Waiver</h2>
+      <div class="auth-text">
+        <p>I, the undersigned, am a member of the bargaining unit represented by <strong>LAAPOA</strong> under the Memorandum of Understanding for the Airport Peace Officers Representation Unit (<strong>MOU 30</strong>, 2022–2026) and am affected by the matter described as the <strong>FTO PIII matter</strong>.</p>
+        <p>Pursuant to <strong>MOU 30, Article 3.1 — Grievance Procedure, "Procedure for Grievances Affecting a Group of Employees,"</strong> by signing below I authorize LAAPOA to file and process a group grievance on my behalf and on behalf of similarly-situated bargaining unit members, and I agree that:</p>
+        <ol>
+          <li>LAAPOA may file the group grievance with the General Manager (or designee) of the Department, identify me as one of the employees impacted by the issue, and represent me at <strong>Step 1 (General Manager)</strong> and, if not resolved, at <strong>Step 2 (Arbitration)</strong> as set forth in Article 3.1.</li>
+          <li>I expressly <strong>waive my right to file an individual grievance on the same issue</strong>, as required by Article 3.1 of MOU 30 for participation in a group grievance.</li>
+          <li>I will be bound by the resolution of the group grievance, whether by settlement, withdrawal, written response, mediation, or arbitration award.</li>
+          <li>LAAPOA may disclose my name, employee serial number, classification, assignment, and other information reasonably necessary to identify me as a member of the affected group and to process the grievance under the MOU.</li>
+          <li>I may be asked to provide a statement, documents, or testimony in support of the grievance, and I agree to cooperate as reasonably required.</li>
+          <li>This authorization remains in effect until the group grievance is finally resolved or until I revoke it in writing delivered to LAAPOA.</li>
+        </ol>
+        <p style="font-size:13px;color:#555;margin-top:12px;"><em>Note: Article 3.1 requires that a group grievance be filed within twenty (20) business days following the day the issue arose. Prompt return of this authorization assists LAAPOA in meeting that deadline.</em></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Member Information</h2>
+      <div class="row name-row">
+        <div class="field">
+          <label class="req" for="fullName">Full Name (Last, First M.)</label>
+          <input type="text" id="fullName" name="fullName" autocomplete="name" placeholder="Doe, John A." required />
+        </div>
+        <div class="field">
+          <label class="req" for="serial">Serial #</label>
+          <input type="text" id="serial" name="serial" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="off" placeholder="00000" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="watch">Watch</label>
+        <select id="watch" name="watch">
+          <option value="">— Select —</option>
+          <option>Watch 1</option>
+          <option>Watch 2</option>
+          <option>Watch 3</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="personalEmail">Personal Email <span style="font-weight:400;text-transform:none;color:#888;">(optional, for confirmation copy)</span></label>
+        <input type="email" id="personalEmail" name="personalEmail" autocomplete="email" />
+        <div class="helper" id="personalEmailHelp">Cannot be a @lawa.org address.</div>
+      </div>
+      <div class="field">
+        <label for="phone">Phone #</label>
+        <input type="tel" id="phone" name="phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="2132345678" />
+        <div class="helper">10 digits, numbers only — formatted automatically on the authorization.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Signature</h2>
+      <p style="font-size:13px;color:#555;margin:0 0 12px;font-family:'Source Serif 4',serif;font-style:italic;">Sign in the box below using your finger, stylus, or mouse. Your name will appear printed in <strong>First Last</strong> order beneath your signature on the resulting authorization.</p>
+      <div class="sig-wrap">
+        <canvas id="sigCanvas" class="sig-canvas"></canvas>
+        <div class="sig-line"></div>
+        <div class="sig-x">×</div>
+      </div>
+      <div class="sig-actions">
+        <span id="sigStatus">Awaiting signature…</span>
+        <button type="button" class="clear-btn" id="clearSig">Clear</button>
+      </div>
+    </div>
+
+    <button type="button" class="submit-btn" id="submitBtn">Submit Authorization</button>
+    <div class="status" id="status"></div>
+    <div class="helper" style="text-align:center;margin-top:14px;">
+      Your signature image is used to create the authorization PDF and is then discarded. It is not stored.
+    </div>
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <div class="checkmark">✓</div>
+    <h2>Authorization Submitted</h2>
+    <p>Thank you. Your signed authorization has been recorded and forwarded to LAAPOA leadership. A copy of the signed PDF has been emailed for the file.</p>
+    <p style="margin-top:20px;font-size:13px;color:#777;">You may close this page.</p>
+  </div>
+
+  <footer>LAAPOA · Confidential Member Authorization</footer>
+</div>
+
+<script>
+  // === CONFIG ===
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzhdNDKESsRBRw8EzsFgWU8yQcTjXCc8o_t445y4_TW2YMsD2rcgIxiJNdXE0-ZVSsY1w/exec';
+
+  // Fallback CDNs in case the static <script> in <head> fails (network filter, etc.)
+  const SIGPAD_FALLBACKS = [
+    'https://unpkg.com/[email protected]/dist/signature_pad.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/[email protected]/dist/signature_pad.umd.min.js'
+  ];
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = () => resolve(src);
+      s.onerror = () => reject(new Error('Failed to load ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureSignaturePadLib() {
+    if (typeof SignaturePad !== 'undefined') return true;
+    for (const url of SIGPAD_FALLBACKS) {
+      try {
+        await loadScript(url);
+        if (typeof SignaturePad !== 'undefined') return true;
+      } catch (e) {
+        console.warn(e.message);
+      }
+    }
+    return false;
+  }
+
+  let signaturePad = null;
+  let canvas = null;
+  let sigStatus = null;
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    // Read the LAID-OUT width — guard against zero-size at init time.
+    const w = canvas.offsetWidth;
+    const h = canvas.offsetHeight;
+    if (w === 0 || h === 0) {
+      // Layout not ready yet; try again on next frame.
+      requestAnimationFrame(resizeCanvas);
+      return;
+    }
+    canvas.width = w * ratio;
+    canvas.height = h * ratio;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0); // reset any prior scale
+    ctx.scale(ratio, ratio);
+    if (signaturePad) signaturePad.clear();
+    if (sigStatus) {
+      sigStatus.textContent = 'Awaiting signature…';
+      sigStatus.style.color = '#666';
+    }
+  }
+
+  function initSignaturePad() {
+    canvas = document.getElementById('sigCanvas');
+    sigStatus = document.getElementById('sigStatus');
+
+    signaturePad = new SignaturePad(canvas, {
+      backgroundColor: 'rgba(255,253,246,0)',
+      penColor: '#0a2240',
+      minWidth: 1.0,
+      maxWidth: 2.6,
+      velocityFilterWeight: 0.7
+    });
+
+    signaturePad.addEventListener('endStroke', () => {
+      if (signaturePad && !signaturePad.isEmpty()) {
+        sigStatus.textContent = '✓ Signature captured';
+        sigStatus.style.color = '#2d6a3e';
+      }
+    });
+
+    document.getElementById('clearSig').addEventListener('click', () => {
+      if (!signaturePad) return;
+      signaturePad.clear();
+      sigStatus.textContent = 'Awaiting signature…';
+      sigStatus.style.color = '#666';
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
+
+    // Wait one paint frame so the canvas has its laid-out size before sizing the bitmap.
+    requestAnimationFrame(resizeCanvas);
+  }
+
+  function showSigError(msg) {
+    const wrap = document.querySelector('.sig-wrap');
+    if (wrap) wrap.innerHTML =
+      '<div style="padding:24px;color:#a03333;font-family:Inter,sans-serif;font-size:13px;text-align:center;">' +
+      msg +
+      '</div>';
+    const btn = document.getElementById('submitBtn');
+    if (btn) btn.disabled = true;
+  }
+
+  function bootSignaturePad() {
+    ensureSignaturePadLib().then(ok => {
+      if (ok) {
+        initSignaturePad();
+      } else {
+        showSigError('Signature pad failed to load. Please check your connection and reload the page.');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootSignaturePad);
+  } else {
+    bootSignaturePad();
+  }
+
+  // === INPUT FILTERING ===
+  // Serial: digits only, max 5
+  const serialEl = document.getElementById('serial');
+  serialEl.addEventListener('input', () => {
+    const cleaned = serialEl.value.replace(/\D/g, '').slice(0, 5);
+    if (serialEl.value !== cleaned) serialEl.value = cleaned;
+  });
+
+  // Phone: digits only, max 10
+  const phoneEl = document.getElementById('phone');
+  phoneEl.addEventListener('input', () => {
+    const cleaned = phoneEl.value.replace(/\D/g, '').slice(0, 10);
+    if (phoneEl.value !== cleaned) phoneEl.value = cleaned;
+  });
+
+  // Personal email: live block of @lawa.org
+  const personalEl = document.getElementById('personalEmail');
+  const personalHelp = document.getElementById('personalEmailHelp');
+  function checkPersonalEmail() {
+    const v = (personalEl.value || '').trim().toLowerCase();
+    if (v && /@lawa\.org\s*$/i.test(v)) {
+      personalEl.style.borderColor = '#a03333';
+      personalHelp.style.color = '#a03333';
+      personalHelp.textContent = 'A @lawa.org address is not permitted here. Use a personal (non-work) email.';
+      return false;
+    } else {
+      personalEl.style.borderColor = '';
+      personalHelp.style.color = '';
+      personalHelp.textContent = 'Cannot be a @lawa.org address.';
+      return true;
+    }
+  }
+  personalEl.addEventListener('input', checkPersonalEmail);
+  personalEl.addEventListener('blur', checkPersonalEmail);
+
+  // === NAME REFORMATTING ===
+  // Convert "Last, First M." -> "First M. Last" for display under the signature.
+  function formatNameFirstLast(raw) {
+    if (!raw) return '';
+    const s = raw.trim().replace(/\s+/g, ' ');
+    if (s.indexOf(',') !== -1) {
+      const parts = s.split(',').map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const last = parts[0];
+        const rest = parts.slice(1).join(' '); // join "John" + "Jr." with a space
+        return (rest + ' ' + last).replace(/\s+/g, ' ').trim();
+      }
+      return parts[0] || '';
+    }
+    // No comma: assume already in First Last order, return as-is.
+    return s;
+  }
+
+  // === SUBMIT ===
+  const btn = document.getElementById('submitBtn');
+  const statusBox = document.getElementById('status');
+
+  function showStatus(msg, type) {
+    statusBox.className = 'status ' + type;
+    statusBox.textContent = msg;
+  }
+
+  function getVal(id) { return (document.getElementById(id).value || '').trim(); }
+
+  btn.addEventListener('click', async () => {
+    statusBox.className = 'status';
+    statusBox.textContent = '';
+
+    const rawName = getVal('fullName');
+    const data = {
+      fullName: rawName,                             // raw "Last, First M." input
+      printedName: formatNameFirstLast(rawName),     // "First M. Last" for sig block
+      serial: getVal('serial'),
+      watch: getVal('watch'),
+      personalEmail: getVal('personalEmail'),
+      phone: getVal('phone')
+    };
+
+    // Validate required fields
+    const required = ['fullName','serial'];
+    for (const f of required) {
+      if (!data[f]) {
+        showStatus('Please complete all required fields.', 'error');
+        document.getElementById(f).focus();
+        return;
+      }
+    }
+    // Serial format: exactly 5 digits
+    if (!/^\d{5}$/.test(data.serial)) {
+      showStatus('Serial number must be exactly 5 digits.', 'error');
+      document.getElementById('serial').focus();
+      return;
+    }
+    // Phone: if provided, must be exactly 10 digits
+    if (data.phone && !/^\d{10}$/.test(data.phone)) {
+      showStatus('Phone number must be exactly 10 digits, or leave it blank.', 'error');
+      document.getElementById('phone').focus();
+      return;
+    }
+    // Personal email: not allowed to be @lawa.org
+    if (data.personalEmail && /@lawa\.org\s*$/i.test(data.personalEmail)) {
+      showStatus('Personal Email cannot be a @lawa.org address.', 'error');
+      document.getElementById('personalEmail').focus();
+      return;
+    }
+    if (!signaturePad) {
+      showStatus('Signature pad is not ready. Please reload the page.', 'error');
+      return;
+    }
+    if (signaturePad.isEmpty()) {
+      showStatus('A signature is required to submit this authorization.', 'error');
+      return;
+    }
+
+    // Capture signature as PNG data URL
+    data.signature = signaturePad.toDataURL('image/png');
+    data.submittedAt = new Date().toISOString();
+    data.userAgent = navigator.userAgent;
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors', // Apps Script web apps require this for cross-origin
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(data)
+      });
+      // no-cors = opaque response; we trust success if no throw
+      document.getElementById('formScreen').classList.add('hidden');
+      document.getElementById('successScreen').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Submit Authorization';
+      showStatus('Submission failed: ' + err.message + '. Please try again or contact LAAPOA.', 'error');
+    }
+  });
+</script>
+</body>
+</html>
